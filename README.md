@@ -31,22 +31,6 @@ Resultados de 1982 a 2025 nos três trechos do litoral (linha de base 1982 a 201
   direção consistente entre trechos, análises de sensibilidade e pixels, mas sem significância
   estatística (p de 0,10 a 0,54), provavelmente pelo número reduzido de meses com evento.
 
-## Situação
-
-Versão do projeto final do bootcamp concluída. Próximo passo possível: projeções de ondas de
-calor com modelos do CMIP6.
-
-- [x] Estrutura do pacote e testes automatizados
-- [x] Módulo de detecção (`mhwceara.deteccao`), validado com séries sintéticas
-- [x] Scripts de download dos dados
-- [x] Conferência e consolidação dos dados
-- [x] Divisão do litoral em trechos e métricas por trecho
-- [x] Validação com registros de branqueamento de corais e sensibilidade à linha de base
-- [x] Teste de tendência (Mann-Kendall com correção para autocorrelação)
-- [x] Resposta da clorofila-a
-- [x] Mapas por célula (TSM) e por pixel (clorofila-a)
-- [x] Atlas interativo no GitHub Pages
-
 ## Estrutura
 
 ```
