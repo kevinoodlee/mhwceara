@@ -11,6 +11,7 @@ from mhwceara.deteccao import (
     empilhar,
     inclinacao_sen,
     metricas_anuais,
+    metricas_serie,
     remover_tendencia,
     resumo,
     tendencia,
@@ -190,3 +191,14 @@ def test_tendencia_correcao_so_torna_mais_conservador():
         ar1[k] = 0.8 * ar1[k - 1] + gerador.normal()
     r = tendencia(pd.Series(ar1, index=anos))
     assert r["fator_correcao"] >= 1 and r["p_valor"] >= r["p_valor_sem_correcao"]
+
+
+def test_metricas_serie():
+    gerador = np.random.default_rng(2)
+    datas = pd.date_range("1982-01-01", "2025-12-31", freq="D")
+    temp = pd.Series(27 + gerador.uniform(-0.1, 0.1, datas.size), index=datas)
+    temp[(temp.index.year == 2020) & (temp.index.month == 3)] += SALTO  # um evento em 2020
+    m = metricas_serie(temp, anos=(2020, 2024))
+    assert m["dias_2020"] >= 31 and m["dias_2024"] < 31
+    assert m["dias_por_ano_2004_2025"] > m["dias_por_ano_1982_2003"]
+    assert set(m) >= {"eventos", "tendencia_dias_por_decada", "p_valor_tsm", "intensidade_maxima"}

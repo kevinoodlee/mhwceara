@@ -1,0 +1,112 @@
+---
+title: "Início"
+---
+
+```{python}
+#| include: false
+import pandas as pd
+from mhwceara import atlas
+from mhwceara.config import PASTAS, REGISTROS_BRANQUEAMENTO
+
+T = PASTAS.tabelas
+resumo = pd.read_csv(T / "resumo_por_trecho.csv", index_col=0)
+tend = pd.read_csv(T / "tendencias.csv")
+anual = pd.read_csv(T / "metricas_anuais_por_trecho.csv")
+resposta = pd.read_csv(T / "resposta_clorofila.csv")
+
+anos = [r["ano"] for r in REGISTROS_BRANQUEAMENTO]
+dias_1 = resumo.loc["dias_por_ano_1982_2003"].astype(float)
+dias_2 = resumo.loc["dias_por_ano_2004_2025"].astype(float)
+tsm = tend[tend["variante"] == "TSM observada"]
+principal = tend["variante"].str.contains("principal") & tend["indicador"].str.startswith("dias")
+dias_tend = tend[principal]
+registro = anual["ano"].isin(anos)
+media_registro = anual.loc[registro, "dias_onda_calor"].mean()
+media_demais = anual.loc[~registro, "dias_onda_calor"].mean()
+chl = resposta[(resposta["cenario"] == "principal") & (resposta["defasagem_meses"] == 0)]
+```
+
+Este atlas reúne os resultados do pacote [`mhwceara`](https://github.com/kevinoodlee/mhwceara),
+que detecta ondas de calor marinhas na temperatura da superfície do mar (TSM) diária do litoral
+do Ceará, de 1982 a 2025, e avalia a resposta da clorofila-a a esses eventos, de 1997 a 2022.
+Os gráficos e mapas são interativos: passe o mouse para ver os valores, use os menus para
+trocar o trecho ou a camada e arraste para ampliar.
+
+## Principais resultados
+
+```{python}
+#| output: asis
+n = atlas.numero
+linhas = [
+    f"- Os dias em onda de calor marinha passaram de {atlas.intervalo(dias_1)} por ano em "
+    f"1982–2003 para {atlas.intervalo(dias_2)} por ano em 2004–2025, conforme o trecho.",
+    f"- A tendência é de {atlas.intervalo(dias_tend['inclinacao_sen_por_decada'], 0, True)} "
+    "dias em onda de calor por ano a cada década (teste de Mann-Kendall com correção para "
+    f"autocorrelação, {atlas.p_texto(dias_tend['p_valor'].max())}), acompanhando o "
+    f"aquecimento de {atlas.intervalo(tsm['inclinacao_sen_por_decada'], 2, True)} °C por "
+    "década na TSM.",
+    "- Sem a tendência linear da TSM, o aumento desaparece: o crescimento dos eventos é "
+    "atribuível ao aquecimento de longo prazo.",
+    f"- Os {len(anos)} anos com branqueamento de corais registrado no Ceará "
+    f"({', '.join(map(str, anos))}) são os {len(anos)} anos com mais dias em onda de calor "
+    f"em todos os trechos (média de {n(media_registro, 0)} dias, contra {n(media_demais, 0)} "
+    "nos demais anos).",
+    f"- A clorofila-a variou {atlas.intervalo(chl['variacao_percentual'], 1, True)}% nos "
+    f"meses com onda de calor (p de {atlas.intervalo(chl['p_valor'], 2)}): redução fraca e "
+    "não significativa.",
+]
+print("::: {.destaques}\n" + "\n".join(linhas) + "\n:::")
+```
+
+## Como ler
+
+- **Onda de calor marinha:** período de 5 dias ou mais com TSM acima do percentil 90 da
+  climatologia de 1982 a 2011 para aquele dia do ano; eventos separados por até 2 dias são
+  unidos (HOBDAY et al., 2016).
+- **Trecho do litoral:** a faixa costeira (até 1°, cerca de 110 km, da costa) é dividida em
+  três trechos, oeste, central e leste, pela orientação da costa ([Área de estudo](area.qmd)).
+- **Linha de base:** o resultado principal usa a climatologia fixa de 1982 a 2011. As
+  sensibilidades usam 1982 a 2020 e a série sem tendência linear.
+- **Tendência:** inclinação de Sen e teste de Mann-Kendall com a correção de Hamed e
+  Rao (1998) para séries autocorrelacionadas.
+
+## Dados
+
+| Dado | Fonte | Período | Resolução |
+|---|---|---|---|
+| TSM diária, OISST v2.1 | NOAA PSL (HUANG et al., 2021) | 1982 a 2025 | 0,25° |
+| Clorofila-a, OC-CCI v6.0 | ESA CCI, via CEDA | set. 1997 a dez. 2022 | 4 km, mensal |
+| Limite estadual (CE_UF_2025) | IBGE | 2025 | vetorial |
+
+Todo o processamento é reproduzível a partir dos scripts do
+[repositório](https://github.com/kevinoodlee/mhwceara), que baixam apenas o recorte da área de
+estudo, sem cadastro.
+
+## Referências
+
+HAMED, K. H.; RAO, A. R. A modified Mann-Kendall trend test for autocorrelated data.
+**Journal of Hydrology**, v. 204, n. 1-4, p. 182-196, 1998.
+
+HOBDAY, A. J. et al. A hierarchical approach to defining marine heatwaves. **Progress in
+Oceanography**, v. 141, p. 227-238, 2016. DOI: 10.1016/j.pocean.2015.12.014.
+
+HUANG, B. et al. Improvements of the Daily Optimum Interpolation Sea Surface Temperature
+(DOISST) Version 2.1. **Journal of Climate**, v. 34, n. 8, p. 2923-2939, 2021.
+
+LUCAS, C. C. et al. Heatwaves and a decrease in turbidity drive coral bleaching in Atlantic
+marginal equatorial reefs. **Frontiers in Marine Science**, v. 10, 1061488, 2023. DOI:
+10.3389/fmars.2023.1061488.
+
+NOH, K.; LIM, H.-G.; KUG, J.-S. Global chlorophyll responses to marine heatwaves in satellite
+ocean color. **Environmental Research Letters**, v. 17, n. 6, art. 064034, 2022. DOI:
+10.1088/1748-9326/ac70ec.
+
+SEN, P. K. Estimates of the regression coefficient based on Kendall's tau. **Journal of the
+American Statistical Association**, v. 63, n. 324, p. 1379-1389, 1968.
+
+SOARES, M. O. et al. Thermal stress and tropical reefs: mass coral bleaching in a stable
+temperature environment? **Marine Biodiversity**, 2019.
+
+VIANA. Corais do Ceará estão passando fome devido a aumento da temperatura do mar: entenda o
+que é o fenômeno. **Diário do Nordeste**, Fortaleza, 2025. Disponível em:
+<https://diariodonordeste.verdesmares.com.br/ceara/corais-do-ceara-estao-passando-fome-devido-a-aumento-da-temperatura-do-mar-entenda-o-que-e-o-fenomeno-1.3604689>.

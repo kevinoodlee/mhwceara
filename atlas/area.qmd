@@ -1,0 +1,46 @@
+---
+title: "Área de estudo"
+---
+
+```{python}
+#| include: false
+from mhwceara import atlas, trechos
+from mhwceara.config import CAIXA_CEARA, FAIXA_COSTEIRA, LIMITES_INTERNOS
+
+celulas = trechos.ler_celulas()
+limite = trechos.ler_limite(trechos.baixar_limite(progresso=False))
+estados = trechos.ler_estados(trechos.baixar_limite(trechos.URLS_ESTADOS, progresso=False))
+faixa = celulas[celulas["na_faixa"]]
+n_trecho = faixa["trecho"].value_counts()
+```
+
+A análise usa as células de 0,25° do NOAA OISST v2.1 na caixa de estudo
+(`{python} atlas.md(str(CAIXA_CEARA))`). A **faixa costeira** reúne as células a até
+`{python} atlas.md(atlas.numero(FAIXA_COSTEIRA, 0))`° (cerca de 110 km) do limite do Ceará e dentro da
+extensão do estado em longitude, num total de `{python} atlas.md(len(faixa))` células.
+
+```{python}
+atlas.mostrar(atlas.mapa_trechos(celulas, limite, estados))
+```
+
+::: {.fonte}
+Fonte: elaborado pelo autor com dados do NOAA OISST v2.1, do IBGE (Malha Municipal 2025) e do
+Natural Earth (linha de costa, 1:50 milhões). Linhas tracejadas: limites entre os trechos. No
+detalhe, em vermelho, a caixa de estudo na América do Sul.
+:::
+
+## Trechos do litoral
+
+A faixa costeira é dividida em três trechos pela orientação da costa, com limites em
+`{python} atlas.md(atlas.numero(abs(LIMITES_INTERNOS[0]), 2))`°O e
+`{python} atlas.md(atlas.numero(abs(LIMITES_INTERNOS[1]), 1))`°O:
+
+- **oeste** (`{python} atlas.md(int(n_trecho.get("oeste", 0)))` células): a costa corre no sentido
+  leste–oeste;
+- **central** (`{python} atlas.md(int(n_trecho.get("central", 0)))` células): segmento inclinado até
+  Fortaleza;
+- **leste** (`{python} atlas.md(int(n_trecho.get("leste", 0)))` células): a leste de Fortaleza, até o
+  limite com o Rio Grande do Norte.
+
+A TSM de cada trecho é a média diária das suas células. As células têm praticamente a mesma
+área entre 0° e 8°S, de modo que a média é simples.

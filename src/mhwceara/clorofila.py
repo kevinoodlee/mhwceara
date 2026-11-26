@@ -198,3 +198,86 @@ def comparar(
             }
         )
     return pd.DataFrame(linhas)
+
+
+def resposta_por_pixel(
+    chl,
+    pixels: pd.DataFrame,
+    dias_por_trecho: dict[str, pd.Series],
+    dias_minimos: int = DIAS_MINIMOS_EVENTO,
+    distancia_minima: float = DISTANCIA_MINIMA_COSTA,
+    meses_minimos: tuple[int, int] = (10, 30),
+    climatologia_minima: int = 5,
+    progresso: bool = True,
+) -> pd.DataFrame:
+    """Clorofila-a média e diferença entre meses com e sem onda de calor, pixel a pixel.
+
+    Usa os mesmos pixels da análise por trecho (faixa costeira, a pelo menos
+    ``distancia_minima`` graus da costa) e, em cada pixel, os meses com onda de calor do seu
+    trecho (``dias_por_trecho``: saída de ``dias_em_evento_por_mes`` para cada trecho).
+
+    Em cada pixel: anomalia de log10 em relação à climatologia mensal do próprio pixel (mês
+    do calendário com pelo menos ``climatologia_minima`` valores) e diferença entre a mediana
+    da anomalia nos meses com onda de calor e nos meses sem, convertida em % da
+    concentração. A diferença fica vazia se o pixel tiver menos meses com dado que
+    ``meses_minimos`` (com, sem). É uma medida descritiva: não há teste por pixel.
+
+    Devolve uma linha por pixel: lat, lon, trecho, distância à costa, clorofila-a média
+    geométrica (mg m-3), meses com dado (total, com e sem onda de calor), diferença em log10
+    e em %.
+    """
+    import warnings
+
+    from tqdm import tqdm
+
+    usar = pixels[pixels["na_faixa"] & (pixels["distancia_costa_graus"] >= distancia_minima)]
+    i_lat = {v: k for k, v in enumerate(chl["lat"].values)}
+    i_lon = {v: k for k, v in enumerate(chl["lon"].values)}
+    valores = chl.values
+    datas = pd.DatetimeIndex(chl["time"].values).to_period("M").to_timestamp()
+    mes = datas.month.to_numpy()
+    nomes = [t for t in TRECHOS if t in set(usar["trecho"])]
+    partes = []
+    for trecho in tqdm(nomes, desc="pixels por trecho", unit="trecho", disable=not progresso):
+        grupo = usar[usar["trecho"] == trecho]
+        ii = grupo["lat"].map(i_lat).to_numpy()
+        jj = grupo["lon"].map(i_lon).to_numpy()
+        with np.errstate(divide="ignore", invalid="ignore"):
+            log10 = np.log10(valores[:, ii, jj])  # (meses, pixels)
+        valido = ~np.isnan(log10)
+        clim = np.full_like(log10, np.nan)
+        for m in range(1, 13):
+            sel = mes == m
+            n = valido[sel].sum(axis=0)
+            media = np.nansum(log10[sel], axis=0) / np.maximum(n, 1)
+            clim[sel] = np.where(n >= climatologia_minima, media, np.nan)
+        anom = log10 - clim
+        dias = dias_por_trecho[trecho].reindex(datas).to_numpy(dtype=float)
+        com = dias >= dias_minimos
+        sem = dias < dias_minimos  # meses sem informação de evento ficam fora dos dois
+        n_com = (~np.isnan(anom[com])).sum(axis=0)
+        n_sem = (~np.isnan(anom[sem])).sum(axis=0)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", RuntimeWarning)  # pixels sem dado no grupo
+            diferenca = np.nanmedian(anom[com], axis=0) - np.nanmedian(anom[sem], axis=0)
+        suficiente = (n_com >= meses_minimos[0]) & (n_sem >= meses_minimos[1])
+        diferenca = np.where(suficiente, diferenca, np.nan)
+        n_total = valido.sum(axis=0)
+        media_log = np.nansum(log10, axis=0) / np.maximum(n_total, 1)
+        partes.append(
+            pd.DataFrame(
+                {
+                    "lat": grupo["lat"].to_numpy(),
+                    "lon": grupo["lon"].to_numpy(),
+                    "trecho": trecho,
+                    "distancia_costa_graus": grupo["distancia_costa_graus"].to_numpy(),
+                    "chl_media_geometrica": np.where(n_total > 0, 10**media_log, np.nan),
+                    "meses_com_dado": n_total,
+                    "meses_com_evento": n_com,
+                    "meses_sem_evento": n_sem,
+                    "diferenca_log10": diferenca,
+                    "variacao_percentual": (10**diferenca - 1) * 100,
+                }
+            )
+        )
+    return pd.concat(partes, ignore_index=True)

@@ -352,3 +352,71 @@ def tendencia(serie: pd.Series) -> dict:
         "p_valor_sem_correcao": round(p_valor(var_s), 5),
         "fator_correcao": round(fator, 2),
     }
+
+
+def metricas_serie(
+    temp: pd.Series,
+    periodo_base: tuple[int, int] = (1982, 2011),
+    periodos: tuple[tuple[int, int], ...] = ((1982, 2003), (2004, 2025)),
+    anos: tuple[int, ...] = (),
+) -> dict:
+    """Resumo de uma série diária de TSM (por exemplo, uma célula da grade).
+
+    Devolve: número de eventos, média de dias em onda de calor por ano em cada período,
+    tendência de dias em onda de calor e da TSM média anual (inclinação de Sen por década
+    e valor-p de Mann-Kendall corrigido), intensidade máxima dos eventos (°C) e dias em
+    onda de calor em cada ano de ``anos``.
+    """
+    clim = climatologia(temp, periodo_base)
+    eventos = detectar_eventos(clim)
+    anual = metricas_anuais(eventos, clim)
+    saida: dict = {"eventos": len(eventos)}
+    for inicio, fim in periodos:
+        dias = anual.loc[inicio:fim, "dias_onda_calor"]
+        saida[f"dias_por_ano_{inicio}_{fim}"] = round(float(dias.mean()), 1)
+    t_dias = tendencia(anual["dias_onda_calor"])
+    t_tsm = tendencia(clim["temp"].groupby(clim.index.year).mean())
+    saida["tendencia_dias_por_decada"] = t_dias["inclinacao_sen_por_decada"]
+    saida["p_valor_dias"] = t_dias["p_valor"]
+    saida["tendencia_tsm_por_decada"] = t_tsm["inclinacao_sen_por_decada"]
+    saida["p_valor_tsm"] = t_tsm["p_valor"]
+    saida["intensidade_maxima"] = (
+        round(float(eventos["intensidade_maxima"].max()), 2) if len(eventos) else np.nan
+    )
+    for ano in anos:
+        saida[f"dias_{ano}"] = (
+            int(anual.loc[ano, "dias_onda_calor"]) if ano in anual.index else np.nan
+        )
+    return saida
+
+
+def metricas_por_celula(
+    da,
+    periodo_base: tuple[int, int] = (1982, 2011),
+    periodos: tuple[tuple[int, int], ...] = ((1982, 2003), (2004, 2025)),
+    anos: tuple[int, ...] = (),
+    progresso: bool = True,
+) -> pd.DataFrame:
+    """Aplica ``metricas_serie`` a cada célula oceânica de uma grade de TSM diária.
+
+    da: xarray.DataArray com as dimensões time, lat e lon. Células sem nenhum dado (terra)
+    são ignoradas. Devolve uma linha por célula, com lat, lon e as métricas.
+    """
+    from tqdm import tqdm
+
+    valores = da.transpose("time", "lat", "lon").values
+    datas = pd.DatetimeIndex(da["time"].values)
+    lat, lon = da["lat"].values, da["lon"].values
+    oceano = np.isfinite(valores).any(axis=0)
+    celulas = list(zip(*np.nonzero(oceano), strict=True))
+    linhas = []
+    for i, j in tqdm(celulas, desc="detectando por célula", unit="célula", disable=not progresso):
+        serie = pd.Series(valores[:, i, j], index=datas)
+        linhas.append(
+            {
+                "lat": float(lat[i]),
+                "lon": float(lon[j]),
+                **metricas_serie(serie, periodo_base, periodos, anos),
+            }
+        )
+    return pd.DataFrame(linhas)

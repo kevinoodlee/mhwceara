@@ -1,0 +1,44 @@
+# Atlas do mhwceara: site estático do Quarto, publicado pelo GitHub Pages a partir de docs/.
+# Renderizar (na raiz do projeto, com o ambiente virtual ativo):  quarto render atlas
+project:
+  type: website
+  output-dir: ../docs
+  resources:
+    - .nojekyll  # o GitHub Pages publica os arquivos como estão, sem processar
+
+lang: pt-BR
+
+website:
+  title: "Atlas de ondas de calor marinhas do litoral do Ceará (1982–2025)"
+  page-navigation: true
+  navbar:
+    left:
+      - href: index.qmd
+        text: Início
+      - href: area.qmd
+        text: Área de estudo
+      - href: ondas.qmd
+        text: Ondas de calor
+      - href: validacao.qmd
+        text: Validação
+      - href: clorofila.qmd
+        text: Clorofila-a
+    right:
+      - icon: github
+        href: https://github.com/kevinoodlee/mhwceara
+        aria-label: Repositório no GitHub
+  page-footer:
+    left: "Kevin Cordeiro Ferrer · Space Tech Bootcamp 2026 (Future Tech Leaders Brasil)"
+    right: "Código sob licença MIT · dados: NOAA OISST v2.1, ESA OC-CCI v6.0 e IBGE"
+
+format:
+  html:
+    theme: cosmo
+    css: estilo.css
+    toc: true
+    toc-title: Nesta página
+    page-layout: full
+
+execute:
+  echo: false
+  warning: false

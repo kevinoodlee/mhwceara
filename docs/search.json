@@ -1,0 +1,114 @@
+[
+  {
+    "objectID": "validacao.html",
+    "href": "validacao.html",
+    "title": "Validação",
+    "section": "",
+    "text": "A detecção foi comparada com um registro independente dos dados de TSM: os anos com branqueamento de corais documentado no litoral do Ceará. Se a detecção representa estresse térmico relevante para o ecossistema, esses anos devem estar entre os de mais dias em onda de calor.\n\n\n                        \n                                            \n\n\n\nFonte: elaborado pelo autor com dados do NOAA OISST v2.1 e os registros de branqueamento listados abaixo.\n\nOs 4 anos com registro são os 4 anos com mais dias em onda de calor nos três trechos, com média de 212 dias, contra 23 dias nos demais anos.\n\n\n\n\n\n\n\nAno\nRegistro\nFonte\nTrecho oeste\nTrecho central\nTrecho leste\n\n\n\n\n2010\nbranqueamento em massa de Siderastrea stellata\nSOARES et al. (2019)\n218 dias (2º)\n211 dias (3º)\n186 dias (4º)\n\n\n2020\nbranqueamento de 91% das colônias de S. stellata, de fevereiro a junho\nLUCAS et al. (2023); LUCAS (2022)\n247 dias (1º)\n251 dias (1º)\n231 dias (1º)\n\n\n2023\nbranqueamento em quase todo o litoral (relato de pesquisador)\nDiário do Nordeste (2025)\n187 dias (4º)\n169 dias (4º)\n189 dias (3º)\n\n\n2024\nbranqueamento em quase todo o litoral (relato de pesquisador)\nDiário do Nordeste (2025)\n214 dias (3º)\n226 dias (2º)\n217 dias (2º)\n\n\n\n\n\nOs registros de 2023 e 2024 vêm de relato de pesquisador em reportagem e ainda não têm publicação científica. Na série sem tendência linear, 2010, 2020 e 2024 continuam entre os anos com mais dias, enquanto 2023 cai para a 23ª a 28ª posição: o evento de 2023 depende mais do aquecimento de longo prazo do que os demais."
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Início",
+    "section": "",
+    "text": "Este atlas reúne os resultados do pacote mhwceara, que detecta ondas de calor marinhas na temperatura da superfície do mar (TSM) diária do litoral do Ceará, de 1982 a 2025, e avalia a resposta da clorofila-a a esses eventos, de 1997 a 2022. Os gráficos e mapas são interativos: passe o mouse para ver os valores, use os menus para trocar o trecho ou a camada e arraste para ampliar."
+  },
+  {
+    "objectID": "index.html#principais-resultados",
+    "href": "index.html#principais-resultados",
+    "title": "Início",
+    "section": "Principais resultados",
+    "text": "Principais resultados\n\n\nOs dias em onda de calor marinha passaram de 5,3 a 10,5 por ano em 1982–2003 para 70,3 a 74,1 por ano em 2004–2025, conforme o trecho.\nA tendência é de +13 a +18 dias em onda de calor por ano a cada década (teste de Mann-Kendall com correção para autocorrelação, p &lt; 0,001), acompanhando o aquecimento de +0,20 a +0,22 °C por década na TSM.\nSem a tendência linear da TSM, o aumento desaparece: o crescimento dos eventos é atribuível ao aquecimento de longo prazo.\nOs 4 anos com branqueamento de corais registrado no Ceará (2010, 2020, 2023, 2024) são os 4 anos com mais dias em onda de calor em todos os trechos (média de 212 dias, contra 23 nos demais anos).\nA clorofila-a variou −3,6 a −1,5% nos meses com onda de calor (p de 0,10 a 0,54): redução fraca e não significativa."
+  },
+  {
+    "objectID": "index.html#como-ler",
+    "href": "index.html#como-ler",
+    "title": "Início",
+    "section": "Como ler",
+    "text": "Como ler\n\nOnda de calor marinha: período de 5 dias ou mais com TSM acima do percentil 90 da climatologia de 1982 a 2011 para aquele dia do ano; eventos separados por até 2 dias são unidos (HOBDAY et al., 2016).\nTrecho do litoral: a faixa costeira (até 1°, cerca de 110 km, da costa) é dividida em três trechos, oeste, central e leste, pela orientação da costa (Área de estudo).\nLinha de base: o resultado principal usa a climatologia fixa de 1982 a 2011. As sensibilidades usam 1982 a 2020 e a série sem tendência linear.\nTendência: inclinação de Sen e teste de Mann-Kendall com a correção de Hamed e Rao (1998) para séries autocorrelacionadas."
+  },
+  {
+    "objectID": "index.html#dados",
+    "href": "index.html#dados",
+    "title": "Início",
+    "section": "Dados",
+    "text": "Dados\n\n\n\n\n\n\n\n\n\nDado\nFonte\nPeríodo\nResolução\n\n\n\n\nTSM diária, OISST v2.1\nNOAA PSL (HUANG et al., 2021)\n1982 a 2025\n0,25°\n\n\nClorofila-a, OC-CCI v6.0\nESA CCI, via CEDA\nset. 1997 a dez. 2022\n4 km, mensal\n\n\nLimite estadual (CE_UF_2025)\nIBGE\n2025\nvetorial\n\n\n\nTodo o processamento é reproduzível a partir dos scripts do repositório, que baixam apenas o recorte da área de estudo, sem cadastro."
+  },
+  {
+    "objectID": "index.html#referências",
+    "href": "index.html#referências",
+    "title": "Início",
+    "section": "Referências",
+    "text": "Referências\nHAMED, K. H.; RAO, A. R. A modified Mann-Kendall trend test for autocorrelated data. Journal of Hydrology, v. 204, n. 1-4, p. 182-196, 1998.\nHOBDAY, A. J. et al. A hierarchical approach to defining marine heatwaves. Progress in Oceanography, v. 141, p. 227-238, 2016. DOI: 10.1016/j.pocean.2015.12.014.\nHUANG, B. et al. Improvements of the Daily Optimum Interpolation Sea Surface Temperature (DOISST) Version 2.1. Journal of Climate, v. 34, n. 8, p. 2923-2939, 2021.\nLUCAS, C. C. et al. Heatwaves and a decrease in turbidity drive coral bleaching in Atlantic marginal equatorial reefs. Frontiers in Marine Science, v. 10, 1061488, 2023. DOI: 10.3389/fmars.2023.1061488.\nNOH, K.; LIM, H.-G.; KUG, J.-S. Global chlorophyll responses to marine heatwaves in satellite ocean color. Environmental Research Letters, v. 17, n. 6, art. 064034, 2022. DOI: 10.1088/1748-9326/ac70ec.\nSEN, P. K. Estimates of the regression coefficient based on Kendall’s tau. Journal of the American Statistical Association, v. 63, n. 324, p. 1379-1389, 1968.\nSOARES, M. O. et al. Thermal stress and tropical reefs: mass coral bleaching in a stable temperature environment? Marine Biodiversity, 2019.\nVIANA. Corais do Ceará estão passando fome devido a aumento da temperatura do mar: entenda o que é o fenômeno. Diário do Nordeste, Fortaleza, 2025. Disponível em: https://diariodonordeste.verdesmares.com.br/ceara/corais-do-ceara-estao-passando-fome-devido-a-aumento-da-temperatura-do-mar-entenda-o-que-e-o-fenomeno-1.3604689."
+  },
+  {
+    "objectID": "area.html",
+    "href": "area.html",
+    "title": "Área de estudo",
+    "section": "",
+    "text": "A análise usa as células de 0,25° do NOAA OISST v2.1 na caixa de estudo (8°S a 0°, 44°O a 34°O). A faixa costeira reúne as células a até 1° (cerca de 110 km) do limite do Ceará e dentro da extensão do estado em longitude, num total de 83 células."
+  },
+  {
+    "objectID": "area.html#trechos-do-litoral",
+    "href": "area.html#trechos-do-litoral",
+    "title": "Área de estudo",
+    "section": "Trechos do litoral",
+    "text": "Trechos do litoral\nA faixa costeira é dividida em três trechos pela orientação da costa, com limites em 39,75°O e 38,5°O:\n\noeste (30 células): a costa corre no sentido leste–oeste;\ncentral (24 células): segmento inclinado até Fortaleza;\nleste (29 células): a leste de Fortaleza, até o limite com o Rio Grande do Norte.\n\nA TSM de cada trecho é a média diária das suas células. As células têm praticamente a mesma área entre 0° e 8°S, de modo que a média é simples."
+  },
+  {
+    "objectID": "clorofila.html",
+    "href": "clorofila.html",
+    "title": "Clorofila-a",
+    "section": "",
+    "text": "A clorofila-a (ESA OC-CCI v6.0, mensal, 4 km) foi resumida por trecho como a média de log10 nos pixels a mais de cerca de 10 km da costa, nos meses com pelo menos 50% de cobertura. A anomalia é a diferença em relação à média de cada mês do calendário. Um mês conta como mês com onda de calor quando tem 15 dias ou mais em evento no trecho. A comparação entre meses com e sem onda de calor usa a diferença de medianas e um teste de permutação (10.000 permutações), com defasagem de 0 a 2 meses.\nNo cenário principal, sem defasagem, a clorofila-a variou −3,6 a −1,5% nos meses com onda de calor, com valor-p de 0,10 a 0,54."
+  },
+  {
+    "objectID": "clorofila.html#mapas",
+    "href": "clorofila.html#mapas",
+    "title": "Clorofila-a",
+    "section": "Mapas",
+    "text": "Mapas\n\n\n                        \n                                            \n\n\n\nFonte: elaborado pelo autor com dados do ESA OC-CCI v6.0, do NOAA OISST v2.1 e do IBGE. Linhas tracejadas: limites entre os trechos. Os pixels a menos de cerca de 10 km da costa ficam fora da análise e aparecem sem cor.\n\nO mapa da esquerda mostra a clorofila-a média de cada pixel de 4 km (média geométrica dos meses de 1997 a 2022). O da direita mostra a diferença entre meses com e sem onda de calor: em cada pixel, a diferença entre a mediana da anomalia de log10 nos meses com onda de calor do seu trecho e a mediana nos meses sem, convertida em % da concentração, como na análise por trecho. Em marrom, menos clorofila-a nos meses com onda de calor; em verde, mais.\nDos 2541 pixels, 69% têm diferença negativa; a mediana entre os pixels vai de −2,3 a −1,6% conforme o trecho. O mapa é descritivo: não há teste estatístico por pixel, porque, com milhares de testes, muitos dariam valor-p abaixo de 0,05 só pelo acaso. A significância é avaliada por trecho, acima."
+  },
+  {
+    "objectID": "clorofila.html#sensibilidade",
+    "href": "clorofila.html#sensibilidade",
+    "title": "Clorofila-a",
+    "section": "Sensibilidade",
+    "text": "Sensibilidade\nVariação da clorofila-a nos meses com onda de calor, sem defasagem, em cada cenário. Na escala linear, a variação está em pontos percentuais (p.p.) da anomalia relativa.\n\n\n\n\n\n\n\nCenário\nTrecho oeste\nTrecho central\nTrecho leste\n\n\n\n\nprincipal\n−3,6% (p = 0,150)\n−3,1% (p = 0,104)\n−1,5% (p = 0,540)\n\n\ntodos os pixels da faixa\n+2,0% (p = 0,568)\n−1,6% (p = 0,616)\n−0,2% (p = 0,933)\n\n\ncobertura mínima 30%\n−3,7% (p = 0,141)\n−2,0% (p = 0,271)\n−1,2% (p = 0,628)\n\n\ncobertura mínima 70%\n−3,2% (p = 0,162)\n−3,1% (p = 0,084)\n−1,4% (p = 0,554)\n\n\nescala linear\n−4,4 p.p. (p = 0,117)\n−4,9 p.p. (p = 0,026)\n−4,9 p.p. (p = 0,518)\n\n\neventos da série sem tendência\n−5,0% (p = 0,223)\n−2,3% (p = 0,488)\n−6,4% (p = 0,084)\n\n\n\n\n\nA direção é negativa em 17 de 18 combinações de cenário e trecho, coerente com a redução da clorofila-a nos trópicos durante ondas de calor (NOH; LIM; KUG, 2022). O tamanho do efeito é pequeno e não é estatisticamente significativo no cenário principal; o único valor-p abaixo de 0,05 é o esperado pelo acaso entre tantos testes. Com cerca de 30 meses com onda de calor por trecho, o teste tem pouco poder para detectar efeitos dessa ordem. O resultado é reportado como redução fraca, de direção consistente e não significativa."
+  },
+  {
+    "objectID": "ondas.html",
+    "href": "ondas.html",
+    "title": "Ondas de calor",
+    "section": "",
+    "text": "As ondas de calor marinhas foram detectadas na TSM diária média de cada trecho, com a climatologia e o limiar (percentil 90) de 1982 a 2011."
+  },
+  {
+    "objectID": "ondas.html#dias-em-onda-de-calor-por-ano",
+    "href": "ondas.html#dias-em-onda-de-calor-por-ano",
+    "title": "Ondas de calor",
+    "section": "Dias em onda de calor por ano",
+    "text": "Dias em onda de calor por ano\n\n\n                        \n                                            \n\n\n\nFonte: elaborado pelo autor com dados do NOAA OISST v2.1. Triângulos: anos com branqueamento de corais registrado no Ceará. Um evento que cruza o ano conta dias nos dois anos.\n\nConforme o trecho, foram 5,3 a 10,5 dias por ano em 1982–2003 e 70,3 a 74,1 em 2004–2025. O maior evento começou no fim de dezembro de 2023, durou 198 a 204 dias e atingiu 1,81 a 1,88 °C acima da climatologia em abril de 2024."
+  },
+  {
+    "objectID": "ondas.html#eventos-detectados",
+    "href": "ondas.html#eventos-detectados",
+    "title": "Ondas de calor",
+    "section": "Eventos detectados",
+    "text": "Eventos detectados\n\n\n                        \n                                            \n\n\n\nFonte: elaborado pelo autor com dados do NOAA OISST v2.1. Clique na legenda para mostrar ou ocultar um trecho."
+  },
+  {
+    "objectID": "ondas.html#tendências-de-1982-a-2025",
+    "href": "ondas.html#tendências-de-1982-a-2025",
+    "title": "Ondas de calor",
+    "section": "Tendências de 1982 a 2025",
+    "text": "Tendências de 1982 a 2025\nTeste de Mann-Kendall com a correção de Hamed e Rao (1998) para autocorrelação e taxa pela inclinação de Sen. Valor-p abaixo de 0,05 indica tendência estatisticamente significativa. Na série sem tendência linear, a taxa de Sen é zero porque muitos anos têm zero dia em onda de calor; nesse caso, o tau de Kendall e o valor-p são as estatísticas informativas.\n\n\n\n\n\n\n\nIndicador\nLinha de base\nTrecho\nTaxa por década\nTau de Kendall\nValor-p (corrigido)\n\n\n\n\nTSM média anual (°C)\nTSM observada\noeste\n+0,22\n0,67\n&lt; 0,001\n\n\nTSM média anual (°C)\nTSM observada\ncentral\n+0,21\n0,68\n&lt; 0,001\n\n\nTSM média anual (°C)\nTSM observada\nleste\n+0,20\n0,65\n&lt; 0,001\n\n\ndias em onda de calor por ano\nbase 1982 a 2011 (principal)\noeste\n+17,5\n0,59\n&lt; 0,001\n\n\ndias em onda de calor por ano\nbase 1982 a 2011 (principal)\ncentral\n+16,8\n0,54\n&lt; 0,001\n\n\ndias em onda de calor por ano\nbase 1982 a 2011 (principal)\nleste\n+13,3\n0,51\n&lt; 0,001\n\n\ndias em onda de calor por ano\nbase 1982 a 2020\noeste\n+10,0\n0,53\n&lt; 0,001\n\n\ndias em onda de calor por ano\nbase 1982 a 2020\ncentral\n+7,5\n0,48\n&lt; 0,001\n\n\ndias em onda de calor por ano\nbase 1982 a 2020\nleste\n+8,6\n0,46\n&lt; 0,001\n\n\ndias em onda de calor por ano\nsem tendência linear\noeste\n+0,0\n−0,13\n0,206\n\n\ndias em onda de calor por ano\nsem tendência linear\ncentral\n+0,0\n−0,15\n0,129\n\n\ndias em onda de calor por ano\nsem tendência linear\nleste\n+0,0\n−0,15\n0,190\n\n\neventos por ano\nbase 1982 a 2011 (principal)\noeste\n+1,21\n0,52\n&lt; 0,001\n\n\neventos por ano\nbase 1982 a 2011 (principal)\ncentral\n+1,11\n0,51\n&lt; 0,001\n\n\neventos por ano\nbase 1982 a 2011 (principal)\nleste\n+0,83\n0,45\n&lt; 0,001\n\n\neventos por ano\nbase 1982 a 2020\noeste\n+0,77\n0,47\n&lt; 0,001\n\n\neventos por ano\nbase 1982 a 2020\ncentral\n+0,83\n0,46\n&lt; 0,001\n\n\neventos por ano\nbase 1982 a 2020\nleste\n+0,62\n0,39\n&lt; 0,001\n\n\neventos por ano\nsem tendência linear\noeste\n+0,00\n−0,19\n0,056\n\n\neventos por ano\nsem tendência linear\ncentral\n+0,00\n−0,20\n0,043\n\n\neventos por ano\nsem tendência linear\nleste\n+0,00\n−0,18\n0,063"
+  },
+  {
+    "objectID": "ondas.html#mapas-por-célula",
+    "href": "ondas.html#mapas-por-célula",
+    "title": "Ondas de calor",
+    "section": "Mapas por célula",
+    "text": "Mapas por célula\nA mesma detecção dos trechos foi aplicada à série diária de cada uma das células do OISST na caixa de estudo. Os mapas mostram como o aumento se distribui no espaço, dentro e fora da faixa costeira. Passe o mouse sobre uma célula para ver o valor.\n\nAntes e depois\n\n\n                        \n                                            \n\n\n\nFonte: elaborado pelo autor com dados do NOAA OISST v2.1, do IBGE e do Natural Earth. Os dois mapas usam a mesma escala de cores.\n\nEm 1982–2003, as células tinham de 3,3 a 12,6 dias em onda de calor por ano; em 2004–2025, de 45,7 a 95,9. O aumento ocorre em toda a caixa, inclusive fora da faixa costeira: o fenômeno é regional, e não restrito a um trecho do litoral.\n\n\n2020 e 2024\n\n\n                        \n                                            \n\n\n\nFonte: elaborado pelo autor com dados do NOAA OISST v2.1, do IBGE e do Natural Earth. Os dois mapas usam a mesma escala de cores.\n\n\n\nTendências\nInclinação de Sen por década, de 1982 a 2025. Passe o mouse sobre uma célula para ver o valor-p do teste de Mann-Kendall com correção para autocorrelação.\n\nDias em onda de calorTSM\n\n\n\n\n                        \n                                            \n\n\nA tendência varia de 6,0 a 24,5 dias por ano a cada década, com p &lt; 0,05 em 100% das células. Os menores valores ficam junto à costa entre Aracati e o Rio Grande do Norte, e os maiores, ao largo, a nordeste da caixa.\n\n\n\n\n                        \n                                            \n\n\nO aquecimento varia de 0,16 a 0,28 °C por década, com p &lt; 0,05 em 100% das células. É maior a noroeste da caixa e menor a sudeste, junto à costa oriental do Nordeste.\n\n\n\n\nFonte: elaborado pelo autor com dados do NOAA OISST v2.1, do IBGE e do Natural Earth."
+  }
+]

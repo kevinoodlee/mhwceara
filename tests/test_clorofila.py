@@ -91,3 +91,32 @@ def test_anomalia_relativa_e_escala_linear():
     tabela = clorofila.comparar(anom, dias, n_permutacoes=500, escala="relativa")
     linha = tabela.set_index("defasagem_meses").loc[0]
     assert np.isnan(linha["diferenca_log10"]) and linha["variacao_percentual"] < -9
+
+
+def test_resposta_por_pixel_recupera_reducao_conhecida():
+    gerador = np.random.default_rng(3)
+    meses = pd.date_range("1998-01-01", "2022-12-01", freq="MS")
+    valores = np.exp(gerador.normal(np.log(0.3), 0.05, (meses.size, 1, 2)))
+    evento = np.zeros(meses.size, bool)
+    evento[gerador.choice(meses.size, 40, replace=False)] = True
+    valores[evento, 0, 0] *= 0.9  # 10% menos clorofila-a no primeiro pixel
+    chl = xr.DataArray(
+        valores,
+        dims=("time", "lat", "lon"),
+        coords={"time": meses, "lat": [-3.0], "lon": [-39.0, -38.9]},
+    )
+    pixels = pd.DataFrame(
+        {
+            "lat": [-3.0, -3.0],
+            "lon": [-39.0, -38.9],
+            "na_faixa": [True, True],
+            "distancia_costa_graus": [0.5, 0.5],
+            "trecho": ["central", "central"],
+        }
+    )
+    dias = {"central": pd.Series(np.where(evento, 20, 0), index=meses)}
+    tabela = clorofila.resposta_por_pixel(chl, pixels, dias, progresso=False)
+    assert abs(tabela.loc[0, "variacao_percentual"] + 10) < 3
+    assert abs(tabela.loc[1, "variacao_percentual"]) < 3
+    assert (tabela["meses_com_evento"] == 40).all()
+    assert np.isclose(tabela.loc[1, "chl_media_geometrica"], 0.3, rtol=0.05)

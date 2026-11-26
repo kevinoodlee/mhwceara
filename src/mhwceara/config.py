@@ -47,6 +47,7 @@ FIM_CLOROFILA = (2022, 12)  # último mês da versão 6.0
 PERIODO_BASE = (1982, 2011)  # climatologia principal
 PERIODO_BASE_SENSIBILIDADE = (1982, 2020)  # sensibilidade 1: período-base mais recente
 # sensibilidade 2: série sem tendência linear, com o período-base principal (decidido em 10/11/2026)
+PERIODOS_COMPARACAO = ((1982, 2003), (2004, 2025))  # primeira e segunda metades da série
 
 TRECHOS = ("oeste", "central", "leste")
 # Limites entre trechos (longitude, de oeste para leste), decididos em 06/11/2026:

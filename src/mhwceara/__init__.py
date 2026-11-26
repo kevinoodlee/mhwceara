@@ -6,7 +6,8 @@ Módulos:
   - deteccao: climatologia, detecção de eventos e métricas (Hobday et al., 2016);
   - trechos: faixa costeira, divisão do litoral e séries médias por trecho;
   - clorofila: série de clorofila-a por trecho, anomalia e resposta às ondas de calor;
-  - figuras: estilo dos gráficos e mapas.
+  - figuras: estilo dos gráficos e mapas;
+  - atlas: gráficos e mapas interativos (Plotly) e tabelas do atlas.
 """
 
 from .deteccao import climatologia, detectar_eventos, dia_do_ano_366, metricas_anuais

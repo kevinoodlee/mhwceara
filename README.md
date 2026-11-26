@@ -19,9 +19,11 @@ Em desenvolvimento.
 - [x] Módulo de detecção (`mhwceara.deteccao`), validado com séries sintéticas
 - [x] Scripts de download dos dados
 - [x] Conferência e consolidação dos dados
-- [ ] Divisão do litoral em trechos e métricas por trecho
-- [ ] Resposta da clorofila-a
-- [ ] Atlas e documentação no GitHub Pages
+- [x] Divisão do litoral em trechos e métricas por trecho
+- [x] Validação com registros de branqueamento de corais e sensibilidade à linha de base
+- [x] Teste de tendência (Mann-Kendall com correção para autocorrelação)
+- [x] Resposta da clorofila-a
+- [ ] Atlas no GitHub Pages (em construção, pasta `atlas/`)
 
 ## Estrutura
 
@@ -31,14 +33,17 @@ src/mhwceara/   código do pacote
   dados.py        download, conferência, consolidação e leitura dos dados
   deteccao.py     climatologia, detecção de eventos e métricas
   trechos.py      faixa costeira e divisão do litoral em trechos
+  clorofila.py    série de clorofila-a por trecho, anomalia e resposta às ondas de calor
   figuras.py      estilo dos gráficos e mapas
+  atlas.py        gráficos e mapas interativos (Plotly) e tabelas do atlas
 tests/          testes automatizados (séries sintéticas com eventos conhecidos)
 scripts/        ordens de execução (cada script chama funções do pacote)
 data/raw/       dados brutos (não versionados)
 data/processed/ dados processados (não versionados)
 notebooks/      análise exploratória
 outputs/        figuras e tabelas
-docs/           documentação e atlas
+atlas/          páginas do atlas (Quarto)
+docs/           atlas renderizado, publicado pelo GitHub Pages
 ```
 
 ## Instalação
@@ -55,7 +60,7 @@ python -m pip install -e ".[dev]"
 python -m pytest
 ```
 
-O último comando roda os testes; o resultado esperado é `10 passed`.
+O último comando roda os testes; nenhum deve falhar.
 
 ## Uso do pacote
 
@@ -85,6 +90,21 @@ Depois do download:
 ```
 python scripts/conferir_dados.py      # confere e junta as séries em data/processed/
 python scripts/mapa_area_estudo.py    # faixa costeira, trechos e mapa da área de estudo
+python scripts/detectar_eventos.py    # ondas de calor por trecho e validação com o branqueamento
+python scripts/sensibilidade_linha_de_base.py   # períodos-base e série sem tendência
+python scripts/tendencias.py          # teste de Mann-Kendall e inclinação de Sen
+python scripts/resposta_clorofila.py  # resposta da clorofila-a às ondas de calor
+python scripts/metricas_por_celula.py # ondas de calor em cada célula (mapas do atlas)
+```
+
+## Atlas
+
+O atlas é um site do [Quarto](https://quarto.org) com gráficos interativos do Plotly. Ele lê
+as tabelas de `outputs/tabelas/` e é gravado em `docs/`, publicado pelo GitHub Pages.
+
+```
+python -m pip install -e ".[atlas]"   # Plotly e Jupyter
+quarto render atlas                   # gera o site em docs/
 ```
 
 As mesmas funções podem ser usadas para outra região, passando outra caixa:

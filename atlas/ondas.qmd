@@ -1,0 +1,186 @@
+---
+title: "Ondas de calor"
+---
+
+```{python}
+#| include: false
+import pandas as pd
+from mhwceara import atlas, trechos
+from mhwceara.config import PASTAS, REGISTROS_BRANQUEAMENTO
+
+T = PASTAS.tabelas
+anual = pd.read_csv(T / "metricas_anuais_por_trecho.csv")
+eventos = pd.read_csv(T / "eventos_por_trecho.csv")
+resumo = pd.read_csv(T / "resumo_por_trecho.csv", index_col=0)
+tend = pd.read_csv(T / "tendencias.csv")
+anos = [r["ano"] for r in REGISTROS_BRANQUEAMENTO]
+arquivo_celulas = T / "metricas_por_celula.csv"
+tem_celulas = arquivo_celulas.exists()
+if tem_celulas:
+    metricas = pd.read_csv(arquivo_celulas)
+    limite = trechos.ler_limite(trechos.baixar_limite(progresso=False))
+    estados = trechos.ler_estados(
+        trechos.baixar_limite(trechos.URLS_ESTADOS, progresso=False)
+    )
+```
+
+As ondas de calor marinhas foram detectadas na TSM diária média de cada trecho, com a
+climatologia e o limiar (percentil 90) de 1982 a 2011.
+
+## Dias em onda de calor por ano
+
+```{python}
+atlas.mostrar(atlas.dias_por_ano(anual, anos))
+```
+
+::: {.fonte}
+Fonte: elaborado pelo autor com dados do NOAA OISST v2.1. Triângulos: anos com branqueamento de
+corais registrado no Ceará. Um evento que cruza o ano conta dias nos dois anos.
+:::
+
+Conforme o trecho, foram `{python} atlas.md(atlas.intervalo(resumo.loc["dias_por_ano_1982_2003"].astype(float)))`
+dias por ano em 1982–2003 e `{python} atlas.md(atlas.intervalo(resumo.loc["dias_por_ano_2004_2025"].astype(float)))`
+em 2004–2025. O maior evento começou no fim de dezembro de 2023, durou
+`{python} atlas.md(atlas.intervalo(resumo.loc["maior_evento_duracao_dias"].astype(float), 0))`
+dias e atingiu `{python} atlas.md(atlas.intervalo(resumo.loc["intensidade_maxima_C"].astype(float), 2))`
+°C acima da climatologia em abril de 2024.
+
+## Eventos detectados
+
+```{python}
+atlas.mostrar(atlas.linha_do_tempo_eventos(eventos))
+```
+
+::: {.fonte}
+Fonte: elaborado pelo autor com dados do NOAA OISST v2.1. Clique na legenda para mostrar ou
+ocultar um trecho.
+:::
+
+## Tendências de 1982 a 2025
+
+Teste de Mann-Kendall com a correção de Hamed e Rao (1998) para autocorrelação e taxa pela
+inclinação de Sen. Valor-p abaixo de 0,05 indica tendência estatisticamente significativa. Na
+série sem tendência linear, a taxa de Sen é zero porque muitos anos têm zero dia em onda de
+calor; nesse caso, o tau de Kendall e o valor-p são as estatísticas informativas.
+
+```{python}
+atlas.exibir(atlas.tabela_tendencias(tend))
+```
+
+## Mapas por célula
+
+A mesma detecção dos trechos foi aplicada à série diária de cada uma das células do OISST na
+caixa de estudo. Os mapas mostram como o aumento se distribui no espaço, dentro e fora da faixa
+costeira. Passe o mouse sobre uma célula para ver o valor.
+
+```{python}
+#| output: asis
+if not tem_celulas:
+    print("Rode `python scripts/metricas_por_celula.py` para gerar os mapas por célula.")
+```
+
+### Antes e depois
+
+```{python}
+if tem_celulas:
+    display(atlas.mostrar(atlas.mapa_celulas(
+        metricas, limite, ["dias_por_ano_1982_2003", "dias_por_ano_2004_2025"],
+        "Dias em onda de calor por ano: primeira e segunda metades da série",
+        ["1982 a 2003", "2004 a 2025"],
+        estados=estados,
+    )))
+```
+
+::: {.fonte}
+Fonte: elaborado pelo autor com dados do NOAA OISST v2.1, do IBGE e do Natural Earth. Os dois
+mapas usam a mesma escala de cores.
+:::
+
+```{python}
+#| output: asis
+if tem_celulas:
+    d1, d2 = metricas["dias_por_ano_1982_2003"], metricas["dias_por_ano_2004_2025"]
+    print(
+        f"Em 1982–2003, as células tinham de {atlas.intervalo([d1.min(), d1.max()])} dias em "
+        f"onda de calor por ano; em 2004–2025, de {atlas.intervalo([d2.min(), d2.max()])}. "
+        "O aumento ocorre em toda a caixa, inclusive fora da faixa costeira: o fenômeno é "
+        "regional, e não restrito a um trecho do litoral."
+    )
+```
+
+### 2020 e 2024
+
+```{python}
+if tem_celulas:
+    display(atlas.mostrar(atlas.mapa_celulas(
+        metricas, limite, ["dias_2020", "dias_2024"],
+        "Dias em onda de calor nos anos com branqueamento de corais mais recentes",
+        ["2020", "2024"],
+        estados=estados,
+    )))
+```
+
+::: {.fonte}
+Fonte: elaborado pelo autor com dados do NOAA OISST v2.1, do IBGE e do Natural Earth. Os dois
+mapas usam a mesma escala de cores.
+:::
+
+### Tendências
+
+Inclinação de Sen por década, de 1982 a 2025. Passe o mouse sobre uma célula para ver o valor-p
+do teste de Mann-Kendall com correção para autocorrelação.
+
+::: {.panel-tabset}
+
+#### Dias em onda de calor
+
+```{python}
+if tem_celulas:
+    display(atlas.mostrar(atlas.mapa_celulas(
+        metricas, limite, ["tendencia_dias_por_decada"],
+        "Tendência de dias em onda de calor por ano (inclinação de Sen, por década)",
+        estados=estados,
+    )))
+```
+
+```{python}
+#| output: asis
+if tem_celulas:
+    t = metricas["tendencia_dias_por_decada"]
+    sig = (metricas["p_valor_dias"] < 0.05).mean() * 100
+    print(
+        f"A tendência varia de {atlas.intervalo([t.min(), t.max()])} dias por ano a cada "
+        f"década, com p < 0,05 em {atlas.numero(sig, 0)}% das células. Os menores valores "
+        "ficam junto à costa entre Aracati e o Rio Grande do Norte, e os maiores, ao largo, a "
+        "nordeste da caixa."
+    )
+```
+
+#### TSM
+
+```{python}
+if tem_celulas:
+    display(atlas.mostrar(atlas.mapa_celulas(
+        metricas, limite, ["tendencia_tsm_por_decada"],
+        "Tendência da TSM média anual (inclinação de Sen, °C por década)",
+        estados=estados,
+    )))
+```
+
+```{python}
+#| output: asis
+if tem_celulas:
+    t = metricas["tendencia_tsm_por_decada"]
+    sig = (metricas["p_valor_tsm"] < 0.05).mean() * 100
+    print(
+        f"O aquecimento varia de {atlas.intervalo([t.min(), t.max()], 2)} °C por década, com "
+        f"p < 0,05 em {atlas.numero(sig, 0)}% das células. É maior a noroeste da caixa e "
+        "menor a sudeste, junto à costa oriental do Nordeste."
+    )
+```
+
+:::
+
+::: {.fonte}
+Fonte: elaborado pelo autor com dados do NOAA OISST v2.1, do IBGE e do Natural Earth.
+:::

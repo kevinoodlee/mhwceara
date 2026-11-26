@@ -28,6 +28,10 @@ URLS_LIMITE_CEARA = [
     f"{IBGE_MALHAS}/municipio_2025/UFs/CE/CE_UF_2025.zip",
     f"{IBGE_MALHAS}/municipio_2024/UFs/CE/CE_UF_2024.zip",
 ]
+URLS_ESTADOS = [  # todos os estados do Brasil, para a máscara de terra dos mapas do atlas
+    f"{IBGE_MALHAS}/municipio_2025/Brasil/BR_UF_2025.zip",
+    f"{IBGE_MALHAS}/municipio_2024/Brasil/BR_UF_2024.zip",
+]
 
 
 def baixar_limite(
@@ -86,6 +90,30 @@ def ler_limite(arq: Path):
     shp = next(pasta.rglob("*.shp"))
     estado = gpd.read_file(shp).to_crs(4326)  # SIRGAS 2000 -> WGS 84, referencial do OISST
     return unary_union(list(estado.geometry))
+
+
+def ler_estados(arq: Path, caixa=None, margem: float = 1.0) -> list:
+    """Extrai o .zip dos estados do IBGE e devolve as geometrias (WGS 84) recortadas na
+    ``caixa`` de estudo ampliada por ``margem`` graus (padrão: ``CAIXA_CEARA``)."""
+    from shapely.geometry import box
+
+    from .config import CAIXA_CEARA
+
+    caixa = caixa or CAIXA_CEARA
+    pasta = arq.parent / arq.stem
+    if not pasta.exists():
+        with zipfile.ZipFile(arq) as z:
+            z.extractall(pasta)
+    shp = next(pasta.rglob("*.shp"))
+    recorte = box(
+        caixa.lon_oeste - margem,
+        caixa.lat_sul - margem,
+        caixa.lon_leste + margem,
+        caixa.lat_norte + margem,
+    )
+    estados = gpd.read_file(shp, bbox=recorte.bounds).to_crs(4326)
+    geometrias = [g.intersection(recorte) for g in estados.geometry]
+    return [g for g in geometrias if not g.is_empty]
 
 
 def limites_trechos(

@@ -25,6 +25,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest", "ruff"]
+atlas = ["plotly>=5.24", "jupyter"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

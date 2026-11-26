@@ -1,0 +1,46 @@
+---
+title: "Validação"
+---
+
+```{python}
+#| include: false
+import pandas as pd
+from mhwceara import atlas
+from mhwceara.config import PASTAS, REGISTROS_BRANQUEAMENTO
+
+T = PASTAS.tabelas
+anual = pd.read_csv(T / "metricas_anuais_por_trecho.csv")
+validacao = pd.read_csv(T / "validacao_branqueamento.csv")
+anos = [r["ano"] for r in REGISTROS_BRANQUEAMENTO]
+registro = anual["ano"].isin(anos)
+media_registro = anual.loc[registro, "dias_onda_calor"].mean()
+media_demais = anual.loc[~registro, "dias_onda_calor"].mean()
+```
+
+A detecção foi comparada com um registro independente dos dados de TSM: os anos com
+branqueamento de corais documentado no litoral do Ceará. Se a detecção representa estresse
+térmico relevante para o ecossistema, esses anos devem estar entre os de mais dias em onda de
+calor.
+
+```{python}
+atlas.mostrar(atlas.ranking_validacao(anual, anos))
+```
+
+::: {.fonte}
+Fonte: elaborado pelo autor com dados do NOAA OISST v2.1 e os registros de branqueamento
+listados abaixo.
+:::
+
+Os `{python} atlas.md(len(anos))` anos com registro são os `{python} atlas.md(len(anos))` anos
+com mais dias em onda de calor nos três trechos, com média de
+`{python} atlas.md(atlas.numero(media_registro, 0))` dias, contra
+`{python} atlas.md(atlas.numero(media_demais, 0))` dias nos demais anos.
+
+```{python}
+atlas.exibir(atlas.tabela_validacao(validacao))
+```
+
+Os registros de 2023 e 2024 vêm de relato de pesquisador em reportagem e ainda não têm
+publicação científica. Na série sem tendência linear, 2010, 2020 e 2024 continuam entre os anos
+com mais dias, enquanto 2023 cai para a 23ª a 28ª posição: o evento de 2023 depende mais do
+aquecimento de longo prazo do que os demais.
