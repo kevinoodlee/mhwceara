@@ -1,0 +1,96 @@
+/* Tema do atlas: flatly (Bootswatch) com a paleta oceânica da opção B (Coastal Mist) e a
+   fonte Inter. As cores dos dados (trechos e escalas dos mapas) ficam no módulo atlas.py. */
+
+/*-- scss:defaults --*/
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+
+$font-family-sans-serif: "Inter", "Segoe UI", Arial, sans-serif;
+$headings-font-weight: 700;
+
+$primary: #263c59; // azul-marinho
+$secondary: #6d89a6; // azul-ardósia
+$body-color: #1e2a38; // grafite azulado (sem preto puro)
+$link-color: #2b5d8a;
+
+$navbar-bg: #263c59;
+$navbar-fg: #dbe6ef;
+$navbar-hl: #ffffff;
+
+$footer-bg: #f2f4f6; // cinza-névoa
+$footer-fg: #5b6b7c;
+
+/*-- scss:rules --*/
+.quarto-title h1.title {
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  margin-top: 2.2rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid #c8d9e6;
+}
+
+.navbar-title {
+  font-weight: 600;
+}
+
+// nota de fonte sob as figuras
+.fonte {
+  font-size: 0.85rem;
+  color: #5b6b7c;
+  margin-top: -0.5rem;
+}
+
+.destaques li {
+  margin-bottom: 0.35rem;
+}
+
+// tabelas
+table {
+  font-size: 0.9rem;
+}
+
+.table thead th {
+  background: #f2f4f6;
+  border-bottom: 2px solid #263c59;
+}
+
+// cartões de destaque da página inicial
+.cartoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 1rem;
+  margin: 1rem 0 1.6rem;
+}
+
+.cartao {
+  background: #ffffff;
+  border: 1px solid #c8d9e6;
+  border-left: 4px solid #263c59;
+  border-radius: 10px;
+  padding: 1rem 1.1rem;
+  box-shadow: 0 2px 10px rgba(38, 60, 89, 0.06);
+}
+
+.cartao .valor {
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #263c59;
+}
+
+.cartao .rotulo {
+  margin-top: 0.35rem;
+  font-size: 0.9rem;
+  line-height: 1.35;
+  color: #5b6b7c;
+}
+
+// resultado sem significância estatística: cor mais neutra
+.cartao.neutro {
+  border-left-color: #6d89a6;
+}
+
+.cartao.neutro .valor {
+  color: #6d89a6;
+}

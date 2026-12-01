@@ -33,8 +33,9 @@ website:
 
 format:
   html:
-    theme: cosmo
-    css: estilo.css
+    theme:
+      - flatly
+      - estilo.scss
     toc: true
     toc-title: Nesta página
     page-layout: full

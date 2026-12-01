@@ -36,6 +36,40 @@ trocar o trecho ou a camada e arraste para ampliar.
 
 ```{python}
 #| output: asis
+cartoes = [
+    (
+        f"{atlas.intervalo(dias_tend['inclinacao_sen_por_decada'], 0, True)}",
+        "dias em onda de calor por ano, a cada década "
+        f"({atlas.p_texto(dias_tend['p_valor'].max())})",
+        "",
+    ),
+    (
+        f"{atlas.intervalo(tsm['inclinacao_sen_por_decada'], 2, True)} °C",
+        "aquecimento da TSM por década, que explica o aumento dos eventos",
+        "",
+    ),
+    (
+        f"{len(anos)} de {len(anos)}",
+        "anos com branqueamento de corais registrado estão entre os "
+        f"{len(anos)} com mais dias em onda de calor",
+        "",
+    ),
+    (
+        f"{atlas.intervalo(chl['variacao_percentual'], 1, True)}%",
+        "clorofila-a nos meses com onda de calor (sem significância estatística)",
+        " neutro",
+    ),
+]
+html = "".join(
+    f'<div class="cartao{classe}"><div class="valor">{valor}</div>'
+    f'<div class="rotulo">{rotulo}</div></div>'
+    for valor, rotulo, classe in cartoes
+)
+print(f'<div class="cartoes">{html}</div>\n')
+```
+
+```{python}
+#| output: asis
 n = atlas.numero
 linhas = [
     f"- Os dias em onda de calor marinha passaram de {atlas.intervalo(dias_1)} por ano em "

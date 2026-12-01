@@ -19,13 +19,23 @@ COR_NEUTRA = "#b9c2cb"  # barras sem destaque
 COR_EVENTO = "#c0392b"  # meses com onda de calor
 COR_SEM_EVENTO = "#5f6b76"  # meses sem onda de calor
 MEIA_CELULA = 0.125  # OISST: 0,25°
+FONTE_GRAFICOS = "Inter, 'Segoe UI', Arial, sans-serif"  # a mesma fonte do site
+COR_TEXTO = "#1e2a38"  # grafite azulado, como o texto do site
 COR_TERRA = "#efe9da"  # terra
 FONTE_ATLAS = "Elaborado pelo autor com dados do NOAA OISST v2.1"
 
 # camadas do mapa por célula: coluna -> (título, unidade da barra de cores, escala de cores)
 CAMADAS_MAPA = {
-    "dias_por_ano_1982_2003": ("Dias em onda de calor por ano, 1982 a 2003", "dias/ano", "YlOrRd"),
-    "dias_por_ano_2004_2025": ("Dias em onda de calor por ano, 2004 a 2025", "dias/ano", "YlOrRd"),
+    "dias_por_ano_1982_2003": (
+        "Dias em onda de calor por ano, 1982 a 2003",
+        "dias/ano",
+        "YlOrRd",
+    ),
+    "dias_por_ano_2004_2025": (
+        "Dias em onda de calor por ano, 2004 a 2025",
+        "dias/ano",
+        "YlOrRd",
+    ),
     "tendencia_dias_por_decada": (
         "Tendência de dias em onda de calor (inclinação de Sen)",
         "dias/ano<br>por década",
@@ -66,7 +76,9 @@ def p_texto(valor: float) -> str:
 
 def coordenada(valor: float, eixo: str) -> str:
     """3.875 -> "3,875°S" (eixo "lat") ou "38,625°O" (eixo "lon")."""
-    letra = ("S" if valor < 0 else "N") if eixo == "lat" else ("O" if valor < 0 else "L")
+    letra = (
+        ("S" if valor < 0 else "N") if eixo == "lat" else ("O" if valor < 0 else "L")
+    )
     return f"{numero(abs(valor), 3)}°{letra}"
 
 
@@ -113,7 +125,9 @@ def tabela_tendencias(tendencias: pd.DataFrame) -> pd.DataFrame:
     casas = {"TSM": 2, "dias": 1, "eventos": 2}
     # agrupa por indicador, mantendo a ordem em que aparecem (TSM, dias, eventos)
     ordem = {nome: k for k, nome in enumerate(dict.fromkeys(tendencias["indicador"]))}
-    tendencias = tendencias.sort_values("indicador", key=lambda s: s.map(ordem), kind="stable")
+    tendencias = tendencias.sort_values(
+        "indicador", key=lambda s: s.map(ordem), kind="stable"
+    )
     linhas = []
     for _, r in tendencias.iterrows():
         tipo = next((k for k in casas if r["indicador"].startswith(k)), "dias")
@@ -122,7 +136,9 @@ def tabela_tendencias(tendencias: pd.DataFrame) -> pd.DataFrame:
                 "Indicador": r["indicador"],
                 "Linha de base": r["variante"],
                 "Trecho": r["trecho"],
-                "Taxa por década": numero(r["inclinacao_sen_por_decada"], casas[tipo], True),
+                "Taxa por década": numero(
+                    r["inclinacao_sen_por_decada"], casas[tipo], True
+                ),
                 "Tau de Kendall": numero(r["tau"], 2),
                 "Valor-p (corrigido)": p_valor(r["p_valor"]),
             }
@@ -130,7 +146,9 @@ def tabela_tendencias(tendencias: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(linhas)
 
 
-def tabela_sensibilidade_clorofila(resposta: pd.DataFrame, defasagem: int = 0) -> pd.DataFrame:
+def tabela_sensibilidade_clorofila(
+    resposta: pd.DataFrame, defasagem: int = 0
+) -> pd.DataFrame:
     """Variação da clorofila-a nos meses com onda de calor, por cenário e trecho."""
     d = resposta[resposta["defasagem_meses"] == defasagem]
     cenarios = list(dict.fromkeys(d["cenario"]))
@@ -151,12 +169,16 @@ def tabela_sensibilidade_clorofila(resposta: pd.DataFrame, defasagem: int = 0) -
 
 def tabela_validacao(validacao: pd.DataFrame) -> pd.DataFrame:
     """Anos com branqueamento registrado: dias em onda de calor e posição em cada trecho."""
-    trechos = ordem_trechos(c.removeprefix("dias_") for c in validacao if c.startswith("dias_"))
+    trechos = ordem_trechos(
+        c.removeprefix("dias_") for c in validacao if c.startswith("dias_")
+    )
     linhas = []
     for _, r in validacao.iterrows():
         linha = {"Ano": int(r["ano"]), "Registro": r["registro"], "Fonte": r["fonte"]}
         for t in trechos:
-            linha[f"Trecho {t}"] = f"{int(r[f'dias_{t}'])} dias ({int(r[f'posicao_{t}'])}º)"
+            linha[f"Trecho {t}"] = (
+                f"{int(r[f'dias_{t}'])} dias ({int(r[f'posicao_{t}'])}º)"
+            )
         linhas.append(linha)
     return pd.DataFrame(linhas)
 
@@ -175,13 +197,15 @@ def _layout_base(fig, titulo: str, altura: int = 480) -> None:
         height=altura,
         separators=", ",  # vírgula decimal; milhar sem separador
         template="plotly_white",
-        font={"family": "Arial, sans-serif", "size": 13},
+        font={"family": FONTE_GRAFICOS, "size": 13, "color": COR_TEXTO},
         margin={"l": 60, "r": 20, "t": 90, "b": 50},
         hoverlabel={"font": {"size": 12}},
     )
 
 
-def _menu(rotulos: list[str], visibilidades: list[list[bool]], titulos=None) -> list[dict]:
+def _menu(
+    rotulos: list[str], visibilidades: list[list[bool]], titulos=None
+) -> list[dict]:
     """Menu suspenso (canto superior esquerdo) que alterna os traços visíveis."""
     botoes = []
     for k, rotulo in enumerate(rotulos):
@@ -242,7 +266,9 @@ def poligonos_celulas(lat, lon, meia: float = MEIA_CELULA) -> dict:
 def _rotulo_grau(valor: float, eixo: str) -> str:
     if round(valor, 6) == 0:
         return "0°"
-    letra = ("S" if valor < 0 else "N") if eixo == "lat" else ("O" if valor < 0 else "L")
+    letra = (
+        ("S" if valor < 0 else "N") if eixo == "lat" else ("O" if valor < 0 else "L")
+    )
     return f"{abs(valor):.0f}°{letra}"
 
 
@@ -256,7 +282,9 @@ def _extensao(lat, lon) -> tuple[float, float, float, float]:
     )
 
 
-SOMBRA_TEXTO = "0px 0px 3px white"  # halo branco: o texto fica legível sobre qualquer cor
+SOMBRA_TEXTO = (
+    "0px 0px 3px white"  # halo branco: o texto fica legível sobre qualquer cor
+)
 
 
 def _com_halo(fonte: dict) -> dict:
@@ -324,11 +352,17 @@ def _layout_localizacao(dominio_x, dominio_y) -> dict:
 
 def _layout_mapa(fig, titulo: str, altura: int) -> None:
     fig.update_layout(
-        title={"text": titulo, "x": 0, "xanchor": "left", "y": 0.98, "font": {"size": 16}},
+        title={
+            "text": titulo,
+            "x": 0,
+            "xanchor": "left",
+            "y": 0.98,
+            "font": {"size": 16},
+        },
         height=altura,
         margin={"l": 10, "r": 10, "t": 80, "b": 10},
         separators=", ",
-        font={"family": "Arial, sans-serif", "size": 13},
+        font={"family": FONTE_GRAFICOS, "size": 13, "color": COR_TEXTO},
         hoverlabel={"font": {"size": 12}},
         paper_bgcolor="white",
         dragmode=False,  # mapa fixo: os rótulos de latitude e longitude ficam na moldura
@@ -347,7 +381,8 @@ def _tracos_moldura(extensao, limite, geo: str = "geo", legenda: bool = False):
         lon=[*lons_t, *[x0 + 0.05] * len(lats_t)],
         lat=[*[y0 + 0.05] * len(lons_t), *lats_t],
         mode="text",
-        text=[_rotulo_grau(v, "lon") for v in lons_t] + [_rotulo_grau(v, "lat") for v in lats_t],
+        text=[_rotulo_grau(v, "lon") for v in lons_t]
+        + [_rotulo_grau(v, "lat") for v in lats_t],
         textposition=["top center"] * len(lons_t) + ["middle right"] * len(lats_t),
         textfont=_com_halo({"color": "#222222", "size": 11}),
         hoverinfo="skip",
@@ -445,7 +480,9 @@ def _amostra_legenda(nome: str, cor: str):
     )
 
 
-def mapa_trechos(celulas: pd.DataFrame, limite, estados=None, limites_internos=LIMITES_INTERNOS):
+def mapa_trechos(
+    celulas: pd.DataFrame, limite, estados=None, limites_internos=LIMITES_INTERNOS
+):
     """Mapa da área de estudo: células do OISST na faixa costeira, por trecho, com a costa,
     o limite do Ceará, cidades de referência e um mapa de localização."""
     import plotly.graph_objects as go
@@ -460,7 +497,9 @@ def mapa_trechos(celulas: pd.DataFrame, limite, estados=None, limites_internos=L
         texto = [
             f"trecho {t}<br>{coordenada(la, 'lat')}, {coordenada(lo, 'lon')}<br>"
             f"distância da costa: {numero(dist, 2)}°"
-            for la, lo, dist in zip(d["lat"], d["lon"], d["distancia_costa_graus"], strict=True)
+            for la, lo, dist in zip(
+                d["lat"], d["lon"], d["distancia_costa_graus"], strict=True
+            )
         ]
         fig.add_trace(
             go.Choropleth(
@@ -505,11 +544,21 @@ def mapa_trechos(celulas: pd.DataFrame, limite, estados=None, limites_internos=L
     for traco in _tracos_moldura(extensao, limite, legenda=True):
         fig.add_trace(traco)
     fig.add_trace(_caixa_localizacao(extensao, "geo2"))
-    _layout_mapa(fig, "Faixa costeira do Ceará e trechos do litoral (células do OISST, 0,25°)", 640)
+    _layout_mapa(
+        fig,
+        "Faixa costeira do Ceará e trechos do litoral (células do OISST, 0,25°)",
+        640,
+    )
     fig.update_layout(
         geo=_layout_geo((0, 0.78), (0, 1), extensao, costa=not estados),
         geo2=_layout_localizacao((0.80, 1.0), (0.62, 1.0)),
-        legend={"x": 0.80, "xanchor": "left", "y": 0.56, "yanchor": "top", "font": {"size": 12}},
+        legend={
+            "x": 0.80,
+            "xanchor": "left",
+            "y": 0.56,
+            "yanchor": "top",
+            "font": {"size": 12},
+        },
     )
     return fig
 
@@ -535,7 +584,9 @@ def mapa_celulas(
     geojson = poligonos_celulas(metricas["lat"], metricas["lon"])
     locais = [str(k) for k in range(len(metricas))]
     faixa = np.where(
-        metricas["na_faixa"], "trecho " + metricas["trecho"].fillna("").astype(str), "fora da faixa"
+        metricas["na_faixa"],
+        "trecho " + metricas["trecho"].fillna("").astype(str),
+        "fora da faixa",
     )
     local = [
         f"{coordenada(la, 'lat')}, {coordenada(lo, 'lon')} ({f})"
@@ -575,7 +626,12 @@ def mapa_celulas(
                 text=texto,
                 hovertemplate="%{text}<extra></extra>",
                 showscale=k == 0,
-                colorbar={"title": {"text": unidade}, "len": 0.75, "x": 0.88, "xanchor": "left"},
+                colorbar={
+                    "title": {"text": unidade},
+                    "len": 0.75,
+                    "x": 0.88,
+                    "xanchor": "left",
+                },
                 geo=geo,
                 name=paineis[k],
             )
@@ -585,7 +641,9 @@ def mapa_celulas(
                 fig.add_trace(traco)
         for traco in _tracos_moldura(extensao, limite, geo=geo):
             fig.add_trace(traco)
-        fig.update_layout({geo: _layout_geo(dominio, (0, 0.93), extensao, costa=not estados)})
+        fig.update_layout(
+            {geo: _layout_geo(dominio, (0, 0.93), extensao, costa=not estados)}
+        )
         if n > 1:
             fig.add_annotation(
                 text=f"<b>{paineis[k]}</b>",
@@ -627,27 +685,41 @@ def mapa_clorofila(
     locais = [str(k) for k in range(len(pixels))]
     local = [
         f"{coordenada(la, 'lat')}, {coordenada(lo, 'lon')} (trecho {t})"
-        for la, lo, t in zip(pixels["lat"], pixels["lon"], pixels["trecho"], strict=True)
+        for la, lo, t in zip(
+            pixels["lat"], pixels["lon"], pixels["trecho"], strict=True
+        )
     ]
 
     # painel 1: clorofila-a média, em log10, com a barra de cores em mg m-3
     media = pixels["chl_media_geometrica"].to_numpy(dtype=float)
     log_media = np.log10(media)
     marcas = np.array([0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10])
-    marcas = marcas[(marcas >= np.nanmin(media) / 1.5) & (marcas <= np.nanmax(media) * 1.5)]
+    marcas = marcas[
+        (marcas >= np.nanmin(media) / 1.5) & (marcas <= np.nanmax(media) * 1.5)
+    ]
     texto_media = [
-        f"{local[i]}<br>clorofila-a média: {numero(v, 2)} mg m⁻³" for i, v in enumerate(media)
+        f"{local[i]}<br>clorofila-a média: {numero(v, 2)} mg m⁻³"
+        for i, v in enumerate(media)
     ]
     # painel 2: diferença, em %, com escala simétrica (percentil 95 do valor absoluto)
     variacao = pixels["variacao_percentual"].to_numpy(dtype=float)
-    teto = float(np.nanpercentile(np.abs(variacao), 95)) if np.isfinite(variacao).any() else 1
+    teto = (
+        float(np.nanpercentile(np.abs(variacao), 95))
+        if np.isfinite(variacao).any()
+        else 1
+    )
     teto = float(max(np.ceil(teto), 1.0))
     texto_variacao = [
         f"{local[i]}<br>diferença: "
         + (f"{numero(v, 1, True)}%" if np.isfinite(v) else "meses insuficientes")
         + f"<br>meses com dado: {int(c)} com e {int(s)} sem onda de calor"
         for i, (v, c, s) in enumerate(
-            zip(variacao, pixels["meses_com_evento"], pixels["meses_sem_evento"], strict=True)
+            zip(
+                variacao,
+                pixels["meses_com_evento"],
+                pixels["meses_sem_evento"],
+                strict=True,
+            )
         )
     ]
     paineis = [
@@ -696,7 +768,12 @@ def mapa_clorofila(
                 marker={"line": {"width": 0}},
                 text=p["texto"],
                 hovertemplate="%{text}<extra></extra>",
-                colorbar={**p["barra"], "len": 0.75, "x": p["x_barra"], "xanchor": "left"},
+                colorbar={
+                    **p["barra"],
+                    "len": 0.75,
+                    "x": p["x_barra"],
+                    "xanchor": "left",
+                },
                 geo=geo,
                 name=p["titulo"],
             )
@@ -718,7 +795,9 @@ def mapa_clorofila(
             )
         for traco in _tracos_moldura(extensao, limite, geo=geo):
             fig.add_trace(traco)
-        fig.update_layout({geo: _layout_geo(p["dominio"], (0, 0.93), extensao, costa=not estados)})
+        fig.update_layout(
+            {geo: _layout_geo(p["dominio"], (0, 0.93), extensao, costa=not estados)}
+        )
         fig.add_annotation(
             text=f"<b>{p['titulo']}</b>",
             x=(p["dominio"][0] + p["dominio"][1]) / 2,
@@ -730,7 +809,9 @@ def mapa_clorofila(
             showarrow=False,
             font={"size": 14},
         )
-    _layout_mapa(fig, "Clorofila-a na faixa costeira (ESA OC-CCI v6.0, pixels de 4 km)", 480)
+    _layout_mapa(
+        fig, "Clorofila-a na faixa costeira (ESA OC-CCI v6.0, pixels de 4 km)", 480
+    )
     return fig
 
 
@@ -822,7 +903,10 @@ def linha_do_tempo_eventos(eventos: pd.DataFrame):
                 ),
             )
         )
-    _layout_base(fig, "Ondas de calor marinhas detectadas (área do círculo proporcional à duração)")
+    _layout_base(
+        fig,
+        "Ondas de calor marinhas detectadas (área do círculo proporcional à duração)",
+    )
     fig.update_layout(
         yaxis={"title": "intensidade máxima (°C acima da climatologia)"},
         xaxis={"title": "data do pico"},
@@ -858,12 +942,18 @@ def ranking_validacao(anual: pd.DataFrame, anos_destaque):
         )
     n = len(trechos)
     visibilidades = [[i == k for i in range(n)] for k in range(n)]
-    _layout_base(fig, "Anos ordenados pelos dias em onda de calor (em cor: anos com branqueamento)")
+    _layout_base(
+        fig,
+        "Anos ordenados pelos dias em onda de calor (em cor: anos com branqueamento)",
+    )
     fig.update_layout(
         updatemenus=_menu([f"trecho {t}" for t in trechos], visibilidades),
         showlegend=False,
         yaxis={"title": "dias em onda de calor"},
-        xaxis={"title": "ano (do maior para o menor número de dias)", "type": "category"},
+        xaxis={
+            "title": "ano (do maior para o menor número de dias)",
+            "type": "category",
+        },
         bargap=0.1,
     )
     return fig
@@ -934,9 +1024,13 @@ def resposta_clorofila(resposta: pd.DataFrame, cenario: str = "principal"):
             col=col,
         )
     fig.add_hline(y=0, line={"color": "#999999", "width": 1, "dash": "dot"})
-    _layout_base(fig, "Anomalia de log10 da clorofila-a em meses com e sem onda de calor", 460)
+    _layout_base(
+        fig, "Anomalia de log10 da clorofila-a em meses com e sem onda de calor", 460
+    )
     fig.update_yaxes(title_text="anomalia de log10 (mediana e quartis)", row=1, col=1)
-    fig.update_layout(legend={"orientation": "h", "x": 1, "xanchor": "right", "y": 1.16})
+    fig.update_layout(
+        legend={"orientation": "h", "x": 1, "xanchor": "right", "y": 1.16}
+    )
     return fig
 
 
@@ -945,9 +1039,13 @@ def mostrar(fig):
     from IPython.display import HTML
 
     altura = fig.layout.height or 480
-    largura = getattr(fig.layout, "width", None)  # mapas: tamanho fixo, para manter a escala
+    largura = getattr(
+        fig.layout, "width", None
+    )  # mapas: tamanho fixo, para manter a escala
     config = {"displaylogo": False, "responsive": largura is None}
-    if getattr(fig.layout, "dragmode", None) is False:  # mapas: sem arrastar nem ampliar
+    if (
+        getattr(fig.layout, "dragmode", None) is False
+    ):  # mapas: sem arrastar nem ampliar
         config.update({"scrollZoom": False, "doubleClick": False})
     html = fig.to_html(
         full_html=False,
