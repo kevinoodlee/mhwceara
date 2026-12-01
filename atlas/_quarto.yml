@@ -5,6 +5,7 @@ project:
   output-dir: ../docs
   resources:
     - .nojekyll  # o GitHub Pages publica os arquivos como estão, sem processar
+    - imagens/
 
 lang: pt-BR
 
@@ -28,8 +29,14 @@ website:
         href: https://github.com/kevinoodlee/mhwceara
         aria-label: Repositório no GitHub
   page-footer:
-    left: "Kevin Cordeiro Ferrer · Space Tech Bootcamp 2026 (Future Tech Leaders Brasil)"
-    right: "Código sob licença MIT · dados: NOAA OISST v2.1, ESA OC-CCI v6.0 e IBGE"
+    center: |
+      <div class="rodape-logos">
+        <img src="imagens/logos_programa.png" alt="Future Tech Leaders, Agência Espacial Brasileira (AEB), SDG AI Lab, ICPSD e PNUD (UNDP)">
+      </div>
+      <div class="rodape-texto">
+        Kevin Cordeiro Ferrer · Space Tech Bootcamp 2026 (Future Tech Leaders Brasil)<br>
+        Código sob licença MIT · dados: NOAA OISST v2.1, ESA OC-CCI v6.0 e IBGE
+      </div>
 
 format:
   html:

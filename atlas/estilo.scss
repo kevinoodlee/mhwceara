@@ -94,3 +94,40 @@ table {
 .cartao.neutro .valor {
   color: #6d89a6;
 }
+
+// rodapé: faixa de logos do programa e créditos, centralizados numa única coluna
+.nav-footer {
+  display: block;
+  padding-top: 1.5rem;
+  padding-bottom: 1.5rem;
+}
+
+.nav-footer .nav-footer-left,
+.nav-footer .nav-footer-right {
+  display: none; // vazios: só ocupariam espaço
+}
+
+.nav-footer .nav-footer-center {
+  width: 100%;
+  font-size: 1rem;
+  min-height: 0;
+}
+
+.rodape-logos p {
+  margin: 0;
+}
+
+.rodape-logos img {
+  display: block;
+  width: 100%;
+  max-width: 820px; // largura da faixa de logos (cerca de 200 px de altura)
+  max-height: none;
+  height: auto;
+  margin: 0 auto 1.2rem;
+}
+
+.rodape-texto {
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: #5b6b7c;
+}
